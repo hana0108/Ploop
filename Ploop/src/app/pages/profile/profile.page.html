@@ -1,0 +1,44 @@
+<ion-content [fullscreen]="true">
+  <header class="page-header">
+    @if (name) {
+      <button class="icon-button" routerLink="/main" aria-label="Volver">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+    } @else {
+      <span></span>
+    }
+    <h1>Perfil</h1>
+    <span></span>
+  </header>
+
+  <main class="screen-shell profile-form">
+    <p class="eyebrow">Tu perfil local</p>
+    <h1>Â¿CÃ³mo te llamas?</h1>
+    <p class="screen-intro">Este nombre se muestra a otros dispositivos cuando la conexiÃ³n local estÃ© disponible.</p>
+
+    <label class="avatar-picker">
+      @if (image) {
+        <img [src]="image" alt="Foto de perfil" />
+      } @else {
+        <span class="avatar-placeholder"><ion-icon name="person-outline"></ion-icon></span>
+      }
+      <span class="camera"><ion-icon name="camera-outline"></ion-icon></span>
+      <input type="file" accept="image/*" (change)="chooseImage($event)" aria-label="Elegir foto de perfil" />
+    </label>
+
+    <label class="field-label" for="name">Nombre</label>
+    <div class="text-field">
+      <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+      <input id="name" [(ngModel)]="name" maxlength="24" autocomplete="nickname" placeholder="Tu nombre" />
+    </div>
+
+    <button class="button-primary" type="button" [disabled]="!name.trim()" (click)="save()">Guardar perfil</button>
+
+    <section class="local-device-id">
+      <span class="field-label">Identificador de este dispositivo</span>
+      <code>{{ deviceId }}</code>
+      <small>Identificador local; no verifica ni protege una cuenta.</small>
+    </section>
+  </main>
+</ion-content>
+

@@ -1,0 +1,72 @@
+<ion-content [fullscreen]="true" class="chat-content">
+  <div class="chat-layout">
+    <header class="chat-header">
+      <button class="icon-button" routerLink="/main" aria-label="Volver a conversaciones">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+      <span class="device-avatar"><ion-icon name="phone-portrait-outline"></ion-icon></span>
+      <div class="chat-person">
+        <strong>{{ deviceName }}</strong>
+        <span [class.online]="connected">{{ connected ? 'ConexiÃ³n local activa' : 'Sin conexiÃ³n local' }}</span>
+      </div>
+      <button class="icon-button" routerLink="/connection" aria-label="Ver estado de conexiÃ³n">
+        <ion-icon name="information-circle-outline"></ion-icon>
+      </button>
+    </header>
+
+    <main class="message-list" aria-live="polite">
+      @if (!connected) {
+        <div class="connection-banner">
+          No hay una conexiÃ³n local confirmada. Los mensajes no se enviarÃ¡n hasta conectar con este dispositivo.
+        </div>
+      }
+
+      @if (messages.length === 0) {
+        <div class="empty-chat">
+          <ion-icon name="chatbubble-ellipses-outline" aria-hidden="true"></ion-icon>
+          <p>AÃºn no hay mensajes en esta conversaciÃ³n.</p>
+        </div>
+      }
+
+      @for (message of messages; track message.id) {
+        <div class="message" [class.outgoing]="message.outgoing">
+          <div class="bubble">
+            {{ message.content }}
+            <small>
+              {{ formatTime(message.timestamp) }}
+              @if (message.outgoing) {
+                Â· {{ message.status === 'failed' ? 'No enviado' : message.status === 'delivered' ? 'Entregado' : message.status === 'sent' ? 'Enviado' : 'Enviando' }}
+              }
+            </small>
+          </div>
+        </div>
+      }
+    </main>
+
+    @if (errorMessage) {
+      <p class="message-error">{{ errorMessage }}</p>
+    }
+    <form class="composer" (submit)="submitMessage($event, messageInput.value)">
+      <input
+        #messageInput
+        [value]="draft"
+        (input)="updateDraft($event)"
+        (change)="updateDraft($event)"
+        [disabled]="!connected"
+        maxlength="1000"
+        placeholder="Escribe un mensaje"
+        aria-label="Mensaje"
+        enterkeyhint="send"
+      />
+      <button
+        type="submit"
+        (touchend)="submitMessage($event, messageInput.value)"
+        [disabled]="!connected || sending"
+        aria-label="Enviar mensaje"
+      >
+        <ion-icon name="send-outline"></ion-icon>
+      </button>
+    </form>
+  </div>
+</ion-content>
+

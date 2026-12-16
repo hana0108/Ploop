@@ -1,0 +1,196 @@
+<ion-content [fullscreen]="true">
+  <header class="page-header">
+    <button class="icon-button" routerLink="/main" aria-label="Volver">
+      <ion-icon name="arrow-back-outline"></ion-icon>
+    </button>
+    <h1>Ubicación y sensores</h1>
+    <span></span>
+  </header>
+
+  <main class="screen-shell location-shell">
+    <p class="screen-intro">
+      Esta pantalla usa los servicios reales del dispositivo: GPS (Capacitor Geolocation), mapa OpenStreetMap (Leaflet) y acelerómetro (Capacitor Motion).
+    </p>
+
+    <!-- LOCATION CARD -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">GPS</p>
+          <h2>Ubicación actual</h2>
+        </div>
+        <span class="status-pill" [attr.data-kind]="locationStatusKind">
+          <span class="dot"></span>
+          {{ locationStatus }}
+        </span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <span class="info-label">Latitud</span>
+          <strong class="info-value">{{ currentFix ? formatCoord(currentFix.latitude) : '—' }}</strong>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Longitud</span>
+          <strong class="info-value">{{ currentFix ? formatCoord(currentFix.longitude) : '—' }}</strong>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Precisión</span>
+          <strong class="info-value">{{ currentFix?.accuracy != null ? (currentFix?.accuracy | number:'1.0-1') + ' m' : '—' }}</strong>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Última actualización</span>
+          <strong class="info-value info-value-small">{{ lastUpdateLabel }}</strong>
+        </div>
+      </div>
+
+      <div class="meta-row">
+        <span class="meta-item">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+          Permiso: <strong>{{ permissionState }}</strong>
+        </span>
+        <span class="meta-item" *ngIf="watching">
+          <ion-icon name="pulse-outline"></ion-icon>
+          Actualizaciones: <strong>{{ watchUpdates }}</strong>
+        </span>
+      </div>
+
+      <div class="actions-row">
+        <button class="button-primary" type="button" (click)="getCurrentLocation()" [disabled]="loadingLocation">
+          <ion-icon name="locate-outline"></ion-icon>
+          {{ loadingLocation ? 'Obteniendo…' : 'Obtener ubicación actual' }}
+        </button>
+        <button class="button-secondary" type="button" (click)="toggleWatch()">
+          <ion-icon [name]="watching ? 'stop-circle-outline' : 'navigate-outline'"></ion-icon>
+          {{ watching ? 'Detener seguimiento' : 'Iniciar seguimiento' }}
+        </button>
+      </div>
+
+      <p class="hint" *ngIf="watching">
+        <ion-icon name="radio-button-on-outline"></ion-icon>
+        Seguimiento en tiempo real activo (watchPosition). El marcador se actualiza con cada cambio.
+      </p>
+
+      <p class="inline-message" *ngIf="locationMessage">{{ locationMessage }}</p>
+    </section>
+
+    <!-- MAP -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">OpenStreetMap</p>
+          <h2>Mapa en vivo</h2>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <div #mapContainer class="map-container" aria-label="Mapa con tu ubicación"></div>
+      </div>
+      <p class="hint">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        El marcador y el círculo rosa muestran tu posición y precisión real. Puedes acercar, alejar y desplazarte.
+      </p>
+    </section>
+
+    <!-- GEOFENCE -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Haversine</p>
+          <h2>Geocerca (demostración)</h2>
+        </div>
+        <span class="status-pill" [attr.data-kind]="geofenceInside === null ? 'idle' : (geofenceInside ? 'ok' : 'warn')">
+          <span class="dot"></span>
+          {{ geofenceInside === null ? 'Sin evaluar' : (geofenceInside ? 'Dentro de la zona' : 'Fuera de la zona') }}
+        </span>
+      </div>
+
+      <p class="hint" style="margin-top:0">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        Demostración de geocercado por comparación de posiciones (fórmula de Haversine). No es un servicio nativo en segundo plano.
+      </p>
+
+      <div class="form-grid">
+        <label class="field">
+          <span class="field-label">Latitud referencia</span>
+          <input class="text-input" type="number" step="any" [(ngModel)]="refLat" (ngModelChange)="onGeofenceChange()" placeholder="Ej. 18.4861" />
+        </label>
+        <label class="field">
+          <span class="field-label">Longitud referencia</span>
+          <input class="text-input" type="number" step="any" [(ngModel)]="refLon" (ngModelChange)="onGeofenceChange()" placeholder="Ej. -69.9312" />
+        </label>
+        <label class="field">
+          <span class="field-label">Radio (metros)</span>
+          <input class="text-input" type="number" min="0" step="1" [(ngModel)]="radiusMeters" (ngModelChange)="onGeofenceChange()" placeholder="100" />
+        </label>
+      </div>
+
+      <div class="actions-row">
+        <button class="button-secondary" type="button" (click)="useCurrentAsReference()">
+          <ion-icon name="pin-outline"></ion-icon>
+          Usar mi ubicación como referencia
+        </button>
+      </div>
+
+      <div class="geofence-result">
+        <div class="info-card">
+          <span class="info-label">Distancia al punto</span>
+          <strong class="info-value">{{ formatDistance(geofenceDistance) }}</strong>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Estado</span>
+          <strong class="info-value" [class.inside]="geofenceInside === true" [class.outside]="geofenceInside === false">
+            {{ geofenceInside === null ? '—' : (geofenceInside ? 'Dentro' : 'Fuera') }}
+          </strong>
+        </div>
+      </div>
+
+      <p class="inline-message" *ngIf="geofenceMessage">{{ geofenceMessage }}</p>
+    </section>
+
+    <!-- ACCELEROMETER -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Sensor</p>
+          <h2>Acelerómetro</h2>
+        </div>
+        <span class="status-pill" [attr.data-kind]="accelStatusKind">
+          <span class="dot"></span>
+          {{ accelStatus }}
+        </span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <span class="info-label">Eje X</span>
+          <strong class="info-value">{{ accel ? (accel.x | number:'1.2-4') : '—' }}</strong>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Eje Y</span>
+          <strong class="info-value">{{ accel ? (accel.y | number:'1.2-4') : '—' }}</strong>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Eje Z</span>
+          <strong class="info-value">{{ accel ? (accel.z | number:'1.2-4') : '—' }}</strong>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Unidad</span>
+          <strong class="info-value info-value-small">m/s² (incl. gravedad)</strong>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="button-primary" type="button" (click)="toggleAccel()">
+          <ion-icon [name]="accelRunning ? 'stop-circle-outline' : 'speedometer-outline'"></ion-icon>
+          {{ accelRunning ? 'Detener lectura' : 'Iniciar lectura' }}
+        </button>
+      </div>
+
+      <p class="hint">
+        <ion-icon name="phone-portrait-outline"></ion-icon>
+        Lectura real del sensor (DeviceMotion / Capacitor Motion). En navegador puede requerir permiso/HTTPS.
+      </p>
+      <p class="inline-message" *ngIf="accelMessage">{{ accelMessage }}</p>
+    </section>
+  </main>
+</ion-content>

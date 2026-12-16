@@ -1,0 +1,63 @@
+<ion-content [fullscreen]="true">
+  <header class="page-header main-header">
+    <div class="main-brand">
+      <img src="assets/icono-kawaii.png" alt="" />
+      <span>Ploop</span>
+    </div>
+    <button class="icon-button" routerLink="/settings" aria-label="Ajustes">
+      <ion-icon name="settings-outline"></ion-icon>
+    </button>
+    <button class="profile-shortcut" routerLink="/profile" aria-label="Editar perfil">
+      @if (profile?.image) {
+        <img [src]="profile?.image" alt="" />
+      } @else {
+        <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+      }
+    </button>
+  </header>
+
+  <main class="screen-shell inbox-shell">
+    <section class="inbox-heading">
+      <div>
+        <p class="eyebrow">En este dispositivo</p>
+        <h1>Conversaciones</h1>
+      </div>
+      <button class="search-shortcut" type="button" (click)="openSearch()">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        Buscar cerca
+      </button>
+    </section>
+
+    <button class="network-status" type="button" (click)="openConnection()">
+      <ion-icon name="wifi-outline" aria-hidden="true"></ion-icon>
+      <span>{{ connectionLabel }}</span>
+      <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+    </button>
+
+    @for (conversation of conversations; track conversation.conversationId) {
+      <button class="conversation-row" type="button" (click)="openChat(conversation.conversationId)">
+        <span class="device-avatar">{{ conversation.displayName.charAt(0).toUpperCase() }}</span>
+        <span class="conversation-copy">
+          <span class="conversation-topline">
+            <strong>{{ conversation.displayName }}</strong>
+            <time>{{ formatTime(conversation.timestamp) }}</time>
+          </span>
+          <span class="conversation-bottomline">
+            <span>{{ conversation.outgoing ? 'Tú: ' : '' }}{{ conversation.lastMessage }}</span>
+          </span>
+        </span>
+      </button>
+    }
+
+    @if (conversations.length === 0) {
+      <section class="empty-inbox">
+        <span class="empty-inbox-icon"><ion-icon name="chatbubbles-outline"></ion-icon></span>
+        <h2>Aún no hay conversaciones</h2>
+        <p>Cuando intercambies mensajes con un dispositivo, aparecerán aquí.</p>
+        <button class="text-action" type="button" (click)="openSearch()">Ver conexión local</button>
+      </section>
+    }
+  </main>
+</ion-content>
+
+

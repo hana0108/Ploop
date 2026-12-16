@@ -1,0 +1,100 @@
+<ion-content [fullscreen]="true">
+  <header class="page-header">
+    <button class="icon-button" routerLink="/main" aria-label="Volver">
+      <ion-icon name="arrow-back-outline"></ion-icon>
+    </button>
+    <h1>Ajustes</h1>
+    <span></span>
+  </header>
+
+  <main class="screen-shell">
+    <section class="settings-profile">
+      <span class="device-avatar">
+        @if (profile?.image) {
+          <img [src]="profile?.image" alt="" />
+        } @else {
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+        }
+      </span>
+      <span class="settings-profile-copy">
+        <strong>{{ profile?.name }}</strong>
+        <small>Perfil local • no es una cuenta protegida</small>
+      </span>
+      <button class="text-action" type="button" (click)="editProfile()">Editar</button>
+    </section>
+
+    <section class="settings-group">
+      <h2>Conectividad</h2>
+      <button class="setting-row" type="button" routerLink="/connection">
+        <span class="setting-icon"><ion-icon name="wifi-outline"></ion-icon></span>
+        <span class="setting-copy">
+          <strong>Estado de conexión</strong>
+          <small>{{ status?.detail || 'Consultando el estado del transporte' }}</small>
+        </span>
+        <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
+      <button class="setting-row" type="button" routerLink="/search">
+        <span class="setting-icon"><ion-icon name="search-outline"></ion-icon></span>
+        <span class="setting-copy">
+          <strong>Dispositivos cercanos</strong>
+          <small>El descubrimiento por Wi-Fi aún no está disponible</small>
+        </span>
+        <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </section>
+
+    <section class="settings-group">
+      <h2>Ubicación y sensores</h2>
+
+      <div class="setting-row setting-row-static">
+        <span class="setting-icon"><ion-icon name="location-outline"></ion-icon></span>
+        <span class="setting-copy">
+          <strong>Permiso de ubicación</strong>
+          <small>Estado: {{ locationPermissionLabel }}</small>
+        </span>
+        <span class="status-chip" [attr.data-state]="locationPermission">{{ locationPermissionLabel }}</span>
+      </div>
+
+      <div class="setting-actions">
+        <button class="button-primary settings-action" type="button" (click)="requestLocationPermission()" [disabled]="requestingLocation">
+          <ion-icon name="navigate-outline"></ion-icon>
+          {{ requestingLocation ? 'Solicitando…' : 'Activar ubicación' }}
+        </button>
+        <button class="button-secondary settings-action" type="button" (click)="refreshLocationPermission()">
+          <ion-icon name="refresh-outline"></ion-icon>
+          Actualizar estado
+        </button>
+      </div>
+
+      <p class="settings-note">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <span>Al tocar "Activar ubicación" se pedirá el permiso del sistema. Activar el permiso no enciende el GPS: si el GPS está apagado, actívalo desde los ajustes del dispositivo.</span>
+      </p>
+
+      @if (locationPermissionMessage) {
+        <p class="inline-message">{{ locationPermissionMessage }}</p>
+      }
+
+      <button class="setting-row" type="button" routerLink="/location-sensors">
+        <span class="setting-icon"><ion-icon name="map-outline"></ion-icon></span>
+        <span class="setting-copy">
+          <strong>Ubicación y sensores</strong>
+          <small>GPS real, mapa, geocerca y acelerómetro</small>
+        </span>
+        <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </section>
+
+    <section class="settings-group">
+      <h2>Aplicación</h2>
+      <div class="setting-row setting-row-static">
+        <span class="setting-icon"><ion-icon name="information-circle-outline"></ion-icon></span>
+        <span class="setting-copy">
+          <strong>Ploop</strong>
+          <small>Perfil y conversaciones guardados en este dispositivo.</small>
+        </span>
+      </div>
+    </section>
+  </main>
+</ion-content>
+

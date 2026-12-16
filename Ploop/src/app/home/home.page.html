@@ -1,0 +1,25 @@
+<ion-content [fullscreen]="true" class="welcome-content">
+  <main class="welcome-layout">
+    <header class="welcome-brand">
+      <img src="assets/icono-kawaii.png" alt="" />
+      <span>Ploop</span>
+    </header>
+
+    <section class="welcome-hero">
+      <p class="eyebrow">Mensajería de proximidad</p>
+      <h1>Las conversaciones empiezan cerca.</h1>
+      <p>Un espacio para conversar con dispositivos cercanos. Tu perfil y el historial se guardan en este dispositivo.</p>
+    </section>
+
+    <div class="welcome-art-panel">
+      <img src="assets/icono-kawaii.png" alt="Ilustración de una burbuja de conversación" />
+    </div>
+
+    <p class="welcome-note">
+      <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+      <span>No necesitas una cuenta. El perfil local no es una cuenta protegida ni se sincroniza.</span>
+    </p>
+
+    <button class="button-primary" (click)="begin()">Continuar</button>
+  </main>
+</ion-content>

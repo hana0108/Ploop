@@ -1,0 +1,70 @@
+<ion-content [fullscreen]="true">
+  <header class="page-header">
+    <button class="icon-button" routerLink="/main" aria-label="Volver">
+      <ion-icon name="arrow-back-outline"></ion-icon>
+    </button>
+    <h1>Conexión</h1>
+    <button class="icon-button" type="button" (click)="refresh()" aria-label="Actualizar estado">
+      <ion-icon name="refresh-outline"></ion-icon>
+    </button>
+  </header>
+
+  <main class="screen-shell">
+    <p class="screen-intro">La disponibilidad de Wi-Fi no significa que Ploop haya encontrado o conectado otro dispositivo.</p>
+
+    @if (status; as current) {
+    <section class="status-block">
+      <div class="status-main">
+        <span class="status-main-icon">
+          <ion-icon name="wifi-outline"></ion-icon>
+        </span>
+        <span class="status-main-copy">
+          <strong>{{ current.connected ? 'Conexión local activa' : current.available ? 'Sin conexión' : 'Transporte no implementado' }}</strong>
+          <span>{{ current.detail }}</span>
+        </span>
+      </div>
+    </section>
+
+    <section>
+      <div class="status-detail">
+        <ion-icon name="phone-portrait-outline"></ion-icon>
+        <div>
+          <strong>Plataforma</strong>
+          <span>{{ current.platform }}</span>
+        </div>
+      </div>
+      <div class="status-detail">
+        <ion-icon name="wifi-outline"></ion-icon>
+        <div>
+          <strong>Transporte</strong>
+          <span>
+            {{ current.available ? 'Wi-Fi local' : 'Wi-Fi local todavía no está implementado en Ploop' }}
+          </span>
+        </div>
+      </div>
+      <div class="status-detail">
+        <ion-icon name="link-outline"></ion-icon>
+        <div>
+          <strong>Sesión</strong>
+          <span>{{ current.connected ? 'Conexión activa con ' + (current.deviceName || 'dispositivo cercano') : 'No hay una conexión confirmada' }}</span>
+        </div>
+      </div>
+      <div class="status-detail">
+        <ion-icon name="search-outline"></ion-icon>
+        <div>
+          <strong>Descubrimiento</strong>
+          <span>{{ current.discovery === 'discovering' ? 'Buscando dispositivos' : current.discovery === 'idle' ? 'Disponible, sin búsqueda activa' : 'No implementado' }}</span>
+        </div>
+      </div>
+      @if (current.error) {
+        <p class="inline-message">{{ current.error }}</p>
+      }
+    </section>
+
+    <button class="button-secondary" type="button" routerLink="/search">Ver descubrimiento local</button>
+    }
+  </main>
+</ion-content>
+
+
+

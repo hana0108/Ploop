@@ -1,0 +1,71 @@
+.settings-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 12px 2px 4px;
+  padding: 12px 14px;
+  background: #fbf6f3;
+  border: 1px solid #f0e7e3;
+  border-radius: 14px;
+  color: var(--ploop-muted);
+  font-size: 12px;
+  line-height: 1.55;
+
+  ion-icon {
+    flex: 0 0 auto;
+    font-size: 18px;
+    color: var(--ploop-lilac-ink);
+    margin-top: 1px;
+  }
+}
+
+.setting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+
+.settings-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+
+  ion-icon { font-size: 18px; }
+}
+
+.setting-row-static {
+  cursor: default;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f3efec;
+  color: var(--ploop-muted);
+  white-space: nowrap;
+
+  &[data-state="granted"] {
+    background: #eaf4ee;
+    color: #3f7a57;
+  }
+  &[data-state="denied"] {
+    background: #fdeeee;
+    color: #a04444;
+  }
+  &[data-state="prompt"],
+  &[data-state="prompt-with-rationale"] {
+    background: #fbf3e6;
+    color: #9a6b1f;
+  }
+}
+
+@media (max-width: 520px) {
+  .setting-actions { flex-direction: column; }
+  .settings-action { width: 100%; justify-content: center; }
+}
