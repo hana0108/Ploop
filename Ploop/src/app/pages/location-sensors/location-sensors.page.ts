@@ -60,8 +60,12 @@ export class LocationSensorsPage implements AfterViewInit, OnDestroy {
   private leaflet?: typeof import('leaflet');
 
   async ngAfterViewInit(): Promise<void> {
-    await this.initMap();
     await this.refreshPermission();
+  }
+
+  async ionViewDidEnter(): Promise<void> {
+    await this.initMap();
+    requestAnimationFrame(() => this.map?.invalidateSize({ pan: false }));
   }
 
   ngOnDestroy(): void {
