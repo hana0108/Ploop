@@ -36,7 +36,7 @@
         </div>
         <div class="info-card">
           <span class="info-label">Precisión</span>
-          <strong class="info-value">{{ currentFix?.accuracy != null ? (currentFix?.accuracy | number:'1.0-1') + ' m' : '—' }}</strong>
+          <strong class="info-value">{{ currentFix?.accuracy !== null && currentFix?.accuracy !== undefined ? (currentFix?.accuracy | number:'1.0-1') + ' m' : '—' }}</strong>
         </div>
         <div class="info-card">
           <span class="info-label">Última actualización</span>
@@ -49,10 +49,12 @@
           <ion-icon name="shield-checkmark-outline"></ion-icon>
           Permiso: <strong>{{ permissionState }}</strong>
         </span>
-        <span class="meta-item" *ngIf="watching">
-          <ion-icon name="pulse-outline"></ion-icon>
-          Actualizaciones: <strong>{{ watchUpdates }}</strong>
-        </span>
+        @if (watching) {
+          <span class="meta-item">
+            <ion-icon name="pulse-outline"></ion-icon>
+            Actualizaciones: <strong>{{ watchUpdates }}</strong>
+          </span>
+        }
       </div>
 
       <div class="actions-row">
@@ -66,12 +68,16 @@
         </button>
       </div>
 
-      <p class="hint" *ngIf="watching">
-        <ion-icon name="radio-button-on-outline"></ion-icon>
-        Seguimiento en tiempo real activo (watchPosition). El marcador se actualiza con cada cambio.
-      </p>
+      @if (watching) {
+        <p class="hint">
+          <ion-icon name="radio-button-on-outline"></ion-icon>
+          Seguimiento en tiempo real activo (watchPosition). El marcador se actualiza con cada cambio.
+        </p>
+      }
 
-      <p class="inline-message" *ngIf="locationMessage">{{ locationMessage }}</p>
+      @if (locationMessage) {
+        <p class="inline-message">{{ locationMessage }}</p>
+      }
     </section>
 
     <!-- MAP -->
@@ -144,7 +150,9 @@
         </div>
       </div>
 
-      <p class="inline-message" *ngIf="geofenceMessage">{{ geofenceMessage }}</p>
+      @if (geofenceMessage) {
+        <p class="inline-message">{{ geofenceMessage }}</p>
+      }
     </section>
 
     <!-- ACCELEROMETER -->
@@ -194,7 +202,9 @@
         <ion-icon name="phone-portrait-outline"></ion-icon>
         Lectura en m/s². Se prioriza la aceleración lineal y se usa la lectura con gravedad si el dispositivo no la proporciona. La precisión y frecuencia dependen del sensor.
       </p>
-      <p class="inline-message" *ngIf="accelMessage">{{ accelMessage }}</p>
+      @if (accelMessage) {
+        <p class="inline-message">{{ accelMessage }}</p>
+      }
     </section>
   </main>
 </ion-content>
