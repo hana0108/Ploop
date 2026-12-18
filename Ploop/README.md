@@ -4,6 +4,7 @@ Ploop is an Ionic, Angular, and Capacitor app for nearby messaging. Profiles and
 
 ## Current behavior
 
+- The location and sensors screen uses Leaflet with OpenStreetMap tiles (an internet connection is required to load the map). The accelerometer prefers linear acceleration without gravity, falls back to acceleration including gravity when needed, and reports its sample interval.
 - The app opens at the welcome screen. Continuing opens the local profile editor when no profile exists, or the inbox when one has already been saved.
 - A local profile contains a name, an optional image, and a stable random device identifier. It is not a protected account and is not synchronized.
 - Messages and conversation summaries are persisted locally. Conversations are derived from actual stored messages; no contacts or messages are preloaded. An outgoing message is shown as delivered only after the receiving client stores it and confirms receipt.
@@ -103,6 +104,8 @@ npm run server
 npm run lint
 npx cap sync android
 ```
+
+The Android APK is built by the **Build Android APK** GitHub Actions workflow. Download `ploop-debug-apk` from the artifacts section of a successful workflow run; install `app-debug.apk` on an Android device. The APK includes the web build synchronized by Capacitor before Gradle packages it.
 
 Opening/running Android additionally requires Android Studio and the Android SDK. Building/running iOS requires macOS and Xcode. The current development Windows environment did not have ADB or an iOS build toolchain available during this work.
 

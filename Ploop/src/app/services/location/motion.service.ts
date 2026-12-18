@@ -7,36 +7,54 @@ export interface AccelReading {
   y: number;
   z: number;
   timestamp: number;
+  interval: number | null;
+  includesGravity: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
 export class MotionService {
   private accelHandle: PluginListenerHandle | null = null;
+  private noDataTimeout?: ReturnType<typeof setTimeout>;
 
   async startAccelerometer(onReading: (r: AccelReading) => void, onError: (msg: string) => void): Promise<boolean> {
     try {
-      // Request permission on platforms that require it (iOS 13+ / web motion permission)
-      const maybePerm = (Motion as unknown as { requestPermissions?: () => Promise<unknown> }).requestPermissions;
-      if (typeof maybePerm === 'function') {
-        try {
-          await maybePerm();
-        } catch {
-          // ignore; some platforms throw if not needed
+      await this.stopAccelerometer();
+      const motionEvent = typeof DeviceMotionEvent === 'undefined'
+        ? undefined
+        : DeviceMotionEvent as typeof DeviceMotionEvent & {
+          requestPermission?: () => Promise<'granted' | 'denied'>;
+        };
+      if (typeof motionEvent?.requestPermission === 'function') {
+        const permission = await motionEvent.requestPermission();
+        if (permission !== 'granted') {
+          throw new Error('No se concedió permiso para acceder al acelerómetro.');
         }
       }
 
       this.accelHandle = await Motion.addListener('accel', (event: AccelListenerEvent) => {
-        const a = event.accelerationIncludingGravity ?? event.acceleration;
-        if (!a) return;
+        const linear = this.isValidAcceleration(event.acceleration) ? event.acceleration : null;
+        const withGravity = this.isValidAcceleration(event.accelerationIncludingGravity)
+          ? event.accelerationIncludingGravity
+          : null;
+        const acceleration = linear ?? withGravity;
+        if (!acceleration) return;
+        this.clearNoDataTimeout();
         onReading({
-          x: a.x ?? 0,
-          y: a.y ?? 0,
-          z: a.z ?? 0,
+          x: acceleration.x,
+          y: acceleration.y,
+          z: acceleration.z,
           timestamp: Date.now(),
+          interval: Number.isFinite(event.interval) && event.interval > 0 ? event.interval : null,
+          includesGravity: linear === null,
         });
       });
+      this.noDataTimeout = setTimeout(() => {
+        void this.stopAccelerometer();
+        onError('El acelerómetro no envió datos. Comprueba que el dispositivo tenga sensor y vuelve a intentarlo.');
+      }, 5000);
       return true;
     } catch (err) {
+      await this.stopAccelerometer();
       const msg = err instanceof Error ? err.message : String(err);
       onError(this.friendlyError(msg));
       return false;
@@ -44,18 +62,30 @@ export class MotionService {
   }
 
   async stopAccelerometer(): Promise<void> {
+    this.clearNoDataTimeout();
     try {
       if (this.accelHandle) {
         await this.accelHandle.remove();
         this.accelHandle = null;
-      } else {
-        // fallback: remove all accel listeners
-        await Motion.removeAllListeners();
       }
     } catch {
-      // best-effort cleanup
       this.accelHandle = null;
     }
+  }
+
+  private clearNoDataTimeout(): void {
+    if (this.noDataTimeout) {
+      clearTimeout(this.noDataTimeout);
+      this.noDataTimeout = undefined;
+    }
+  }
+
+  private isValidAcceleration(value: AccelListenerEvent['acceleration'] | null | undefined): value is NonNullable<AccelListenerEvent['acceleration']> {
+    return value !== null
+      && value !== undefined
+      && Number.isFinite(value.x)
+      && Number.isFinite(value.y)
+      && Number.isFinite(value.z);
   }
 
   friendlyError(raw: string): string {
