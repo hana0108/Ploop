@@ -174,8 +174,12 @@
           <strong class="info-value">{{ accel ? (accel.z | number:'1.2-4') : '—' }}</strong>
         </div>
         <div class="info-card">
-          <span class="info-label">Unidad</span>
-          <strong class="info-value info-value-small">m/s² (incl. gravedad)</strong>
+          <span class="info-label">Tipo de lectura</span>
+          <strong class="info-value info-value-small">{{ accel ? (accel.includesGravity ? 'Con gravedad' : 'Lineal, sin gravedad') : '—' }}</strong>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Intervalo del sensor</span>
+          <strong class="info-value info-value-small">{{ accel?.interval !== null && accel?.interval !== undefined ? accel.interval + ' ms' : '—' }}</strong>
         </div>
       </div>
 
@@ -188,7 +192,7 @@
 
       <p class="hint">
         <ion-icon name="phone-portrait-outline"></ion-icon>
-        Lectura real del sensor (DeviceMotion / Capacitor Motion). En navegador puede requerir permiso/HTTPS.
+        Lectura en m/s². Se prioriza la aceleración lineal y se usa la lectura con gravedad si el dispositivo no la proporciona. La precisión y frecuencia dependen del sensor.
       </p>
       <p class="inline-message" *ngIf="accelMessage">{{ accelMessage }}</p>
     </section>
