@@ -3,13 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular';
+import L from 'leaflet';
 import { LocationService, LocationFix, LocationPermissionState } from '../../services/location/location.service';
 import { MotionService, AccelReading } from '../../services/location/motion.service';
 import { haversineDistanceMeters, isWithinRadiusMeters } from '../../utils/haversine';
-
-type LMap = import('leaflet').Map;
-type LCircleMarker = import('leaflet').CircleMarker;
-type LCircle = import('leaflet').Circle;
 
 @Component({
   standalone: true,
@@ -52,19 +49,18 @@ export class LocationSensorsPage implements AfterViewInit, OnDestroy {
   accelMessage = '';
 
   // Map
-  private map?: LMap;
-  private marker?: LCircleMarker;
-  private accuracyCircle?: LCircle;
-  private geofenceCircle?: LCircle;
-  private geofenceMarker?: LCircleMarker;
-  private leaflet?: typeof import('leaflet');
+  private map?: L.Map;
+  private marker?: L.CircleMarker;
+  private accuracyCircle?: L.Circle;
+  private geofenceCircle?: L.Circle;
+  private geofenceMarker?: L.CircleMarker;
 
   async ngAfterViewInit(): Promise<void> {
     await this.refreshPermission();
   }
 
-  async ionViewDidEnter(): Promise<void> {
-    await this.initMap();
+  ionViewDidEnter(): void {
+    this.initMap();
     requestAnimationFrame(() => this.map?.invalidateSize({ pan: false }));
   }
 
@@ -201,10 +197,8 @@ export class LocationSensorsPage implements AfterViewInit, OnDestroy {
   }
 
   // --- Map ---
-  private async initMap(): Promise<void> {
+  private initMap(): void {
     if (this.map || !this.mapContainer) return;
-    const L = await import('leaflet');
-    this.leaflet = L;
 
     this.map = L.map(this.mapContainer.nativeElement, {
       zoomControl: true,
@@ -222,8 +216,7 @@ export class LocationSensorsPage implements AfterViewInit, OnDestroy {
   }
 
   private updateMap(fix: LocationFix): void {
-    if (!this.map || !this.leaflet) return;
-    const L = this.leaflet;
+    if (!this.map) return;
     const latlng: [number, number] = [fix.latitude, fix.longitude];
 
     if (!this.marker) {
@@ -289,8 +282,7 @@ export class LocationSensorsPage implements AfterViewInit, OnDestroy {
   }
 
   private syncGeofenceMap(): void {
-    if (!this.map || !this.leaflet) return;
-    const L = this.leaflet;
+    if (!this.map) return;
     const lat = this.refLat;
     const lon = this.refLon;
     const radius = Number(this.radiusMeters);
@@ -412,8 +404,3 @@ export class LocationSensorsPage implements AfterViewInit, OnDestroy {
     this.cdr.markForCheck();
   }
 }
-
-
-
-
-
