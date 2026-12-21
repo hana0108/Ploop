@@ -3,16 +3,10 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'Ploop/**'
-      - '.github/workflows/android-apk.yml'
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: Ploop
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,7 +16,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: Ploop/package-lock.json
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -54,5 +47,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ploop-debug-apk
-          path: Ploop/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
